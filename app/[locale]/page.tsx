@@ -1,4 +1,3 @@
-
 import Hero from "@/components/ui/hero";
 import ProductGrid from "@/components/product/ProductGrid";
 import ShopByCategory from "@/components/home/ShopByCategory";
@@ -30,7 +29,7 @@ export default async function Page({
   const dict = getDictionary(finalLocale);
 
   const [productData, categoryRes] = await Promise.all([
-    getProductsServer(),
+    getProductsServer("?page=1&limit=8&sort=createdAt&order=desc"),
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/categories`, {
       next: { revalidate: 60 },
     }),
@@ -51,10 +50,7 @@ export default async function Page({
         locale={finalLocale}
       />
 
-      <ProductGrid
-        products={productData.products}
-        locale={finalLocale}
-      />
+      <ProductGrid products={productData.products} locale={finalLocale} />
     </>
   );
 }
