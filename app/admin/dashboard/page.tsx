@@ -20,6 +20,7 @@ export default function AdminDashboardPage() {
   const {
     admin,
     products,
+    totalProducts,
     categories,
     loading,
     error,
@@ -49,7 +50,7 @@ export default function AdminDashboardPage() {
       <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           label="Total products"
-          value={products.length}
+          value={totalProducts}
           icon={Package}
           iconBg="bg-[#f2ece4]"
           footer={{

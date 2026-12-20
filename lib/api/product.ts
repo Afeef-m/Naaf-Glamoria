@@ -20,7 +20,7 @@ type SingleProductResponse = {
 
 // SSR - get all products
 export async function getProductsServer(query = "") {
-  return serverFetch<ProductResponse>(`/products${query}`, 0);
+  return serverFetch<ProductResponse>(`/products${query}`, 60);
 }
 
 // CSR - get all products

@@ -6,10 +6,13 @@ if (!API_BASE_URL) {
 
 export async function serverFetch<T>(
   endpoint: string,
-  revalidate?: number
+  revalidate: number | false = 60
 ): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    next: revalidate ? { revalidate } : undefined,
+    next:
+      revalidate === false
+        ? { revalidate: 0 }
+        : { revalidate },
   });
 
   if (!res.ok) {

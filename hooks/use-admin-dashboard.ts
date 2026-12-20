@@ -19,6 +19,7 @@ export function useAdminDashboard() {
 
   const [admin, setAdmin] = useState<Admin | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [totalProducts, setTotalProducts] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -39,24 +40,37 @@ export function useAdminDashboard() {
       setAdmin(session.data.admin);
 
       const [productsResult, categoriesResult] = await Promise.allSettled([
-        adminApi.get<ProductsResponse>("/products"),
+        adminApi.get<ProductsResponse>("/products?page=1&limit=10"),
         adminApi.get<CategoriesResponse>("/categories"),
       ]);
 
       let nextError = "";
 
       if (productsResult.status === "fulfilled") {
-        const { success, products } = productsResult.value.data;
-        if (success && Array.isArray(products)) setProducts(products);
-        else nextError = "Could not load product statistics.";
+        const response = productsResult.value.data;
+
+        if (
+          response.success &&
+          Array.isArray(response.products) &&
+          response.pagination
+        ) {
+          setProducts(response.products);
+          setTotalProducts(response.pagination.total);
+        } else {
+          nextError = PARTIAL_ERROR;
+        }
       } else {
         nextError = PARTIAL_ERROR;
       }
 
       if (categoriesResult.status === "fulfilled") {
         const { success, categories } = categoriesResult.value.data;
-        if (success && Array.isArray(categories)) setCategories(categories);
-        else nextError = PARTIAL_ERROR;
+
+        if (success && Array.isArray(categories)) {
+          setCategories(categories);
+        } else {
+          nextError = PARTIAL_ERROR;
+        }
       } else {
         nextError = PARTIAL_ERROR;
       }
@@ -67,6 +81,7 @@ export function useAdminDashboard() {
         router.replace("/admin/login");
         return;
       }
+
       setError("Unable to load your dashboard. Please try again.");
     } finally {
       setLoading(false);
@@ -79,6 +94,7 @@ export function useAdminDashboard() {
 
   const logout = useCallback(async () => {
     setLoggingOut(true);
+
     try {
       await adminApi.post("/auth/logout");
     } catch (err) {
@@ -92,6 +108,7 @@ export function useAdminDashboard() {
   return {
     admin,
     products,
+    totalProducts,
     categories,
     loading,
     error,

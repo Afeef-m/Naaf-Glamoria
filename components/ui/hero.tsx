@@ -1,8 +1,10 @@
+
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -33,126 +35,119 @@ export default function Hero({
 }) {
   const isArabic = locale === "ar";
 
+  const whatsappNumber = (
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""
+  ).replace(/\D/g, "");
+
+  const whatsappMessage = isArabic
+    ? "مرحباً، أود معرفة المزيد عن مجموعة ناعف غلوريا."
+    : "Hello Naaf Glamoria, I would love to know more about your jewellery collection.";
+
+  const whatsappUrl = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
+    : `/${locale}/contact`;
+
   return (
-    <div className="relative min-h-screen w-full overflow-hidden font-librecaslon text-[#154415]">
-      {/* Background */}
-      <div className="absolute hidden lg:block inset-0 z-0">
+    <section
+      dir={isArabic ? "rtl" : "ltr"}
+      className="relative min-h-[85svh] w-full overflow-hidden bg-[#F5F0E7] font-librecaslon text-[#154415] lg:min-h-screen"
+    >
+      {/* Desktop background */}
+      <div className="absolute inset-0 hidden lg:block">
         <Image
           src={
             isArabic
               ? "/images/homePageImages/dESKTOPArabic.png"
               : "/images/homePageImages/dESKTOP2.png"
           }
-          alt="Naaf Glamoria Background"
+          alt="Naaf Glamoria jewellery collection"
           fill
-          className="object-cover"
           priority
+          sizes="100vw"
+          className="object-cover"
         />
       </div>
 
-      <div className="lg:hidden relative w-full h-[70vh]">
+      {/* Mobile background */}
+      <div className="absolute inset-0 lg:hidden">
         <Image
           src="/images/homePageImages/mobile.jpeg"
-          alt="Naaf Glamoria Background"
-          width={800}
-          height={1000}
-          className="w-full h-auto"
+          alt="Naaf Glamoria jewellery collection"
+          fill
           priority
+          sizes="100vw"
+          className="object-cover"
         />
       </div>
 
-      {/* Content */}
-      <main className="relative z-10 lg:min-h-screen lg:flex lg:items-center w-full pt-20">
-        <div className="grid h-full w-full grid-cols-1 lg:grid-cols-12">
-          <div className="hidden lg:block lg:col-span-6" />
+      {/* Hero content */}
+      <div className="relative z-10 flex min-h-[75svh] items-center justify-center px-5 py-12 text-center lg:min-h-screen lg:justify-end lg:px-16 lg:py-24 xl:px-28">
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="w-full max-w-xl space-y-4 pt-8 sm:space-y-6 lg:pt-14"
+        >
+          <motion.p
+            variants={itemVariants}
+            className="text-xs font-semibold uppercase tracking-[0.35em] sm:text-sm"
+          >
+            {isArabic ? "أناقة خالدة" : "TIMELESS ELEGANCE"}
+          </motion.p>
 
-          <div className="col-span-1 lg:col-span-6 h-full w-full">
-            {/* Mobile Content */}
-            <div className="flex lg:hidden flex-col justify-center items-center text-center px-6">
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="space-y-6"
-              >
-                <motion.h1
-                  variants={itemVariants}
-                  className="text-3xl font-medium"
-                >
-                  {dict.comingSoon}
-                </motion.h1>
+          <motion.h1
+            variants={itemVariants}
+            className="text-4xl font-medium leading-tight sm:text-5xl lg:text-6xl xl:text-7xl"
+          >
+            {isArabic
+              ? "اكتشفي جمالك"
+              : "Jewellery That Tells Your Story"}
+          </motion.h1>
 
-                <div className="flex flex-col items-center gap-2">
-                  <motion.p
-                    variants={itemVariants}
-                    className="text-lg font-bold"
-                  >
-                    {dict.stayGolden}
-                  </motion.p>
+          <motion.p
+            variants={itemVariants}
+            className="mx-auto max-w-md text-sm leading-7 sm:text-base lg:text-lg"
+          >
+            {isArabic
+              ? "اكتشفي مجموعة من القطع الأنيقة التي تضيف لمسة من الجمال إلى كل لحظة."
+              : "Discover elegant pieces designed to make every moment feel special."}
+          </motion.p>
 
-                  <motion.p variants={itemVariants} className="text-lg">
-                    {dict.brandName}
-                  </motion.p>
-                </div>
+          <motion.div
+            variants={itemVariants}
+            className="flex flex-col items-center justify-center gap-4 pt-4 sm:flex-row"
+          >
+            <Link
+              href={`/${locale}/products`}
+              className="group inline-flex items-center gap-3 rounded-full bg-[#154415] px-8 py-4 text-sm font-medium text-white transition hover:bg-[#245C24]"
+            >
+              {isArabic ? "تسوقي الآن" : "Explore Collection"}
+              <ArrowRight
+                className={`h-4 w-4 transition-transform group-hover:translate-x-1 ${
+                  isArabic ? "rotate-180" : ""
+                }`}
+              />
+            </Link>
 
-                <motion.div variants={itemVariants} className="pt-4">
-                  <a
-                    href="https://wa.me/919746072294?text=Hi%20Naaf%20Glamoria,%20I%E2%80%99m%20interested%20in%20your%20unique%20jewelry%20collection.%20Could%20you%20help%20me%20find%20the%20perfect%20piece?"
-                    target="_blank"
-                    className="px-6 py-3 border border-[#154415] rounded-full text-[#154415] hover:bg-[#154415] hover:text-white transition"
-                  >
-                    {dict.contactUs}
-                  </a>
-                </motion.div>
-              </motion.div>
-            </div>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-[#154415] px-8 py-4 text-sm font-medium transition hover:bg-[#154415] hover:text-white"
+            >
+              <MessageCircle size={17} />
+              {isArabic ? "تواصلي معنا" : "Contact Us"}
+            </a>
+          </motion.div>
 
-            {/* Desktop View */}
-            <div className="hidden lg:flex h-full flex-col justify-center items-center pr-32 xl:pr-48 text-center">
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="space-y-6"
-              >
-                <motion.h1
-                  variants={itemVariants}
-                  className="text-4xl md:text-7xl xl:text-8xl font-medium"
-                >
-                  {dict.comingSoon}
-                </motion.h1>
-
-                <div className="flex flex-col items-center gap-3">
-                  <motion.p
-                    variants={itemVariants}
-                    className="text-xl md:text-3xl font-bold"
-                  >
-                    {dict.stayGolden}
-                  </motion.p>
-
-                  <motion.p
-                    variants={itemVariants}
-                    className="font-caslon text-xl md:text-2xl"
-                  >
-                    {dict.brandName}
-                  </motion.p>
-                </div>
-
-                <motion.div variants={itemVariants} className="pt-4">
-                  <a
-                    href="https://wa.me/919746072294?text=Hi%20Naaf%20Glamoria,%20I%E2%80%99m%20interested%20in%20your%20unique%20jewelry%20collection.%20Could%20you%20help%20me%20find%20the%20perfect%20piece?"
-                    target="_blank"
-                    className="flex items-center gap-3 px-8 py-3 border border-[#154415] rounded-full bg-transparent text-[#154415] hover:bg-[#154415] hover:text-white transition-colors duration-300"
-                  >
-                    <span>{dict.contactUs}</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </a>
-                </motion.div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+          <motion.p
+            variants={itemVariants}
+            className="pt-5 text-xs tracking-[0.2em]"
+          >
+            NAAF GLAMORIA
+          </motion.p>
+        </motion.div>
+      </div>
+    </section>
   );
 }

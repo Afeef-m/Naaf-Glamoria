@@ -479,8 +479,7 @@ export default function EditProductPage() {
         throw new Error(response.data?.message || "Product update failed.");
       }
 
-      router.push("/admin/products");
-      router.refresh();
+      router.replace("/admin/products");
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response?.status === 401) {
         router.replace("/admin/login");

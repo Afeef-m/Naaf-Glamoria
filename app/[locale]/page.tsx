@@ -1,7 +1,23 @@
+
 import Hero from "@/components/ui/hero";
-import { getDictionary } from "@/lib/i18n";
 import ProductGrid from "@/components/product/ProductGrid";
+import ShopByCategory from "@/components/home/ShopByCategory";
+import { getDictionary } from "@/lib/i18n";
 import { getProductsServer } from "@/lib/api/product";
+
+type Category = {
+  _id: string;
+  name: {
+    en: string;
+    ar: string;
+  };
+  slug: string;
+};
+
+type CategoryResponse = {
+  success: boolean;
+  categories: Category[];
+};
 
 export default async function Page({
   params,
@@ -13,13 +29,32 @@ export default async function Page({
 
   const dict = getDictionary(finalLocale);
 
-  const data = await getProductsServer();
-  const products = data.products;
+  const [productData, categoryRes] = await Promise.all([
+    getProductsServer(),
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/categories`, {
+      next: { revalidate: 60 },
+    }),
+  ]);
+
+  if (!categoryRes.ok) {
+    throw new Error("Failed to fetch categories");
+  }
+
+  const categoryData: CategoryResponse = await categoryRes.json();
 
   return (
     <>
       <Hero dict={dict} locale={finalLocale} />
-      <ProductGrid products={products} locale={finalLocale} />
+
+      <ShopByCategory
+        categories={categoryData.categories ?? []}
+        locale={finalLocale}
+      />
+
+      <ProductGrid
+        products={productData.products}
+        locale={finalLocale}
+      />
     </>
   );
 }

@@ -23,5 +23,14 @@ export type Category = {
   slug: string;
 };
 
-export type ProductsResponse = { success: boolean; products?: Product[] };
+export type ProductsResponse = {
+  success: boolean;
+  products: Product[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  };
+};
 export type CategoriesResponse = { success: boolean; categories?: Category[] };

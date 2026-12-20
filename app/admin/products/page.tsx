@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import axios from "axios";
 import adminApi from "@/lib/api/admin-client";
@@ -11,15 +11,11 @@ import Image from "next/image";
 type ProductsResponse = {
   success: boolean;
   products: Product[];
-};
-
-type AdminResponse = {
-  success: boolean;
-  admin?: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
   };
 };
 
@@ -30,63 +26,55 @@ export default function AdminProductsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
 
-  const loadProducts = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      // Verify the current admin session.
-      const session = await adminApi.get<AdminResponse>("/auth/me");
-
-      if (!session.data?.success || !session.data?.admin) {
-        window.location.assign("/admin/login");
-        return;
+  const loadProducts = useCallback(
+    async (background = false) => {
+      if (!background) {
+        setLoading(true);
       }
 
-      // Use the authenticated Next.js proxy, not the public backend URL.
-      const response = await adminApi.get<ProductsResponse>("/products");
+      setError("");
 
-      if (!response.data?.success || !Array.isArray(response.data.products)) {
-        throw new Error("The server returned an invalid product list.");
+      try {
+        const response = await adminApi.get<ProductsResponse>(
+          `/products?page=${page}&limit=10&search=${encodeURIComponent(search.trim())}`,
+        );
+
+        if (
+          !response.data?.success ||
+          !Array.isArray(response.data.products) ||
+          !response.data.pagination
+        ) {
+          throw new Error("The server returned an invalid product list.");
+        }
+
+        setProducts(response.data.products);
+        setTotalProducts(response.data.pagination.total);
+        setTotalPages(Math.max(1, response.data.pagination.pages));
+      } catch (err: unknown) {
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          window.location.assign("/admin/login");
+          return;
+        }
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load products. Please try again.",
+        );
+      } finally {
+        setLoading(false);
       }
-
-      setProducts(response.data.products);
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err) && err.response?.status === 401) {
-        window.location.assign("/admin/login");
-        return;
-      }
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load products. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [page, search],
+  );
 
   useEffect(() => {
     void loadProducts();
   }, [loadProducts]);
-
-  const filteredProducts = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
-    if (!term) return products;
-
-    return products.filter((product) =>
-      [
-        product.name?.en,
-        product.name?.ar,
-        product.slug,
-        product.category?.name?.en,
-        product.category?.name?.ar,
-      ].some((value) => value?.toLowerCase().includes(term)),
-    );
-  }, [products, search]);
 
   async function handleDelete(product: Product) {
     const confirmed = window.confirm(
@@ -171,8 +159,7 @@ export default function AdminProductsPage() {
             <div>
               <h2 className="text-lg font-semibold">All products</h2>
               <p className="mt-1 text-sm text-neutral-500">
-                {products.length} product
-                {products.length === 1 ? "" : "s"} in your catalogue
+                {totalProducts} products in your catalogue
               </p>
             </div>
 
@@ -180,7 +167,10 @@ export default function AdminProductsPage() {
               <input
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search products..."
                 aria-label="Search products"
                 className="w-full rounded-lg border border-neutral-300 px-4 py-2 text-sm outline-none focus:border-neutral-700 sm:w-64"
@@ -222,11 +212,11 @@ export default function AdminProductsPage() {
             </p>
           )}
 
-          {loading ? (
+          {loading && products.length === 0 ? (
             <p className="py-16 text-center text-sm text-neutral-500">
               Loading products...
             </p>
-          ) : filteredProducts.length === 0 ? (
+          ) : products.length === 0 ? (
             <div className="py-16 text-center">
               <p className="font-medium text-neutral-800">
                 {search ? "No matching products" : "No products yet"}
@@ -263,7 +253,7 @@ export default function AdminProductsPage() {
                 </thead>
 
                 <tbody>
-                  {filteredProducts.map((product) => (
+                  {products.map((product) => (
                     <tr
                       key={product._id}
                       className="border-b border-neutral-100 last:border-0 transition-colors hover:bg-neutral-50/70"
@@ -364,6 +354,43 @@ export default function AdminProductsPage() {
                   ))}
                 </tbody>
               </table>
+              <div className="flex flex-col gap-4 border-t border-neutral-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-neutral-500">
+                  Showing {totalProducts === 0 ? 0 : (page - 1) * 10 + 1}
+                  {" - "}
+                  {Math.min(page * 10, totalProducts)}
+                  {" of "}
+                  {totalProducts} products
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPage((current) => Math.max(1, current - 1))
+                    }
+                    disabled={page === 1 || loading}
+                    className="rounded-lg border border-neutral-300 px-4 py-2 text-sm transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Previous
+                  </button>
+
+                  <span className="px-3 text-sm text-neutral-600">
+                    Page {page} of {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPage((current) => Math.min(totalPages, current + 1))
+                    }
+                    disabled={page >= totalPages || loading}
+                    className="rounded-lg border border-neutral-300 px-4 py-2 text-sm transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </section>
