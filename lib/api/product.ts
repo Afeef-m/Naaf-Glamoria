@@ -5,9 +5,10 @@ import { Product } from "@/types/product";
 type ProductResponse = {
   success: boolean;
   products: Product[];
-  pagination?: {
+  pagination: {
     total: number;
     page: number;
+    limit: number;
     pages: number;
   };
 };

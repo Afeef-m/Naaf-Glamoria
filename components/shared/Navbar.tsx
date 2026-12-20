@@ -3,6 +3,7 @@ import Image from "next/image";
 import React, { useState } from "react";
 import { Search, Heart, User, ShoppingBag, Menu, X, Globe } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function Navbar({
   dict,
@@ -14,27 +15,54 @@ export default function Navbar({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const query = searchQuery.trim();
+
+    if (!query) return;
+
+    router.push(`/${locale}/products?search=${encodeURIComponent(query)}`);
+
+    setIsSearchOpen(false);
+    setIsMenuOpen(false);
+  };
+
   return (
     <nav className="absolute top-0 left-0 right-0 z-50 w-full text-[#154415] bg-white">
       <div className="hidden md:flex flex-col w-full">
         <div className="relative flex justify-center items-center py-4 border-b border-[#154415]">
           <ul className="flex gap-x-8 text-xs font-medium font-montserrat tracking-widest">
             <li>
-              <Link  href={`/${locale}/products`} className="hover:text-[#154415] transition-colors">
+              <Link
+                href={`/${locale}/products`}
+                className="hover:text-[#154415] transition-colors"
+              >
                 {dict.shop}
               </Link>
             </li>
+
             <li>
-              <Link href="#" className="hover:text-[#154415] transition-colors">
+              <Link
+                href={`/${locale}/collections`}
+                className="hover:text-[#154415] transition-colors"
+              >
                 {dict.collections}
               </Link>
             </li>
+
             <li>
-              {/* Assuming 'OUR VALUES' is a page, using placeholder # for now */}
-              <Link href="#" className="hover:text-[#154415] transition-colors">
+              <Link
+                href={`/${locale}/our-values`}
+                className="hover:text-[#154415] transition-colors"
+              >
                 {dict.values}
               </Link>
             </li>
+
             <li>
               <Link
                 href={`/${locale}/about`}
@@ -89,6 +117,7 @@ export default function Navbar({
           <div className="flex items-center gap-x-2 relative">
             {!isSearchOpen ? (
               <button
+                type="button"
                 onClick={() => setIsSearchOpen(true)}
                 className="flex items-center gap-x-2 hover:text-[#154415] transition-colors"
               >
@@ -98,18 +127,36 @@ export default function Navbar({
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-x-2 border-b border-[#154415]">
+              <form
+                onSubmit={handleSearch}
+                className="flex items-center gap-x-2 border-b border-[#154415]"
+              >
                 <Search className="w-4 h-4 text-[#154415]" />
+
                 <input
                   type="search"
                   autoFocus
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder={dict.search}
-                  className="outline-none text-xs font-montserrat bg-transparent"
+                  className="w-48 outline-none text-xs font-montserrat bg-transparent py-2"
                 />
-                <button onClick={() => setIsSearchOpen(false)}>
+
+                <button type="submit" aria-label="Search products">
+                  <span className="text-xs">Go</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSearchOpen(false);
+                    setSearchQuery("");
+                  }}
+                  aria-label="Close search"
+                >
                   <X className="w-4 h-4 text-gray-500" />
                 </button>
-              </div>
+              </form>
             )}
           </div>
 
@@ -196,31 +243,34 @@ export default function Navbar({
             <ul className="flex flex-col space-y-6 text-lg font-medium font-montserrat  text-[#154415]">
               <li>
                 <Link
-                  href="#"
+                  href={`/${locale}/products`}
                   className="block hover:text-gray-600 transition-colors text-sm"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {dict.shop}
                 </Link>
               </li>
+
               <li>
                 <Link
-                  href="#"
+                  href={`/${locale}/collections`}
                   className="block hover:text-gray-600 transition-colors text-sm"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {dict.collections}
                 </Link>
               </li>
+
               <li>
                 <Link
-                  href="#"
+                  href={`/${locale}/our-values`}
                   className="block hover:text-gray-600 transition-colors text-sm"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {dict.values}
                 </Link>
               </li>
+
               <li>
                 <Link
                   href={`/${locale}/about`}
@@ -243,12 +293,30 @@ export default function Navbar({
 
             {/* Secondary Actions (Mobile Menu) */}
             <div className="mt-auto flex flex-col space-y-4 pt-8 border-t border-gray-100">
-              <div className="flex items-center gap-x-3 text-[#154415]">
-                <Search className="w-5 h-5" />
-                <span className="text-sm font-medium font-montserrat tracking-widest">
-                  {dict.search}
-                </span>
-              </div>
+              <form onSubmit={handleSearch} className="flex flex-col gap-3">
+                <label className="flex items-center gap-3 text-[#154415]">
+                  <Search className="w-5 h-5" />
+                  <span className="text-sm font-medium font-montserrat tracking-widest">
+                    {dict.search}
+                  </span>
+                </label>
+
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder={dict.search}
+                  className="w-full border-b border-[#154415] bg-transparent py-2 text-sm outline-none"
+                />
+
+                <button
+                  type="submit"
+                  className="w-full bg-[#154415] py-2 text-sm text-white"
+                >
+                  Search Products
+                </button>
+              </form>
+
               <div className="flex items-center space-x-3 text-[#154415]">
                 <Heart className="w-5 h-5" />
                 <span className="text-sm font-medium font-montserrat tracking-widest">

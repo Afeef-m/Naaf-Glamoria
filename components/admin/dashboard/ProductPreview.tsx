@@ -24,7 +24,9 @@ export default function ProductPreview({ products }: { products: Product[] }) {
         </Link>
       </div>
 
-      {products.length === 0 ? <EmptyState /> : (
+      {products.length === 0 ? (
+        <EmptyState />
+      ) : (
         <div className="divide-y divide-neutral-100">
           {products.slice(0, PREVIEW_LIMIT).map((product) => (
             <ProductRow key={product._id} product={product} />
@@ -41,12 +43,15 @@ function ProductRow({ product }: { product: Product }) {
   return (
     <div className="flex items-center gap-3 px-5 py-4 transition hover:bg-neutral-50 sm:gap-4 sm:px-6">
       {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <Image
-          src={image}
-          alt={product.name.en}
-          className="h-12 w-12 shrink-0 rounded-xl border border-neutral-100 object-cover"
-        />
+        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-neutral-100">
+          <Image
+            src={image}
+            alt={product.name.en}
+            fill
+            sizes="48px"
+            className="object-cover"
+          />
+        </div>
       ) : (
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f3efe9] text-neutral-500">
           <Package size={20} />
