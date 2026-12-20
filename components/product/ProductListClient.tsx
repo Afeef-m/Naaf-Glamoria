@@ -187,8 +187,8 @@ export default function ProductListClient({
 
   return (
     <section
-      className="mx-auto max-w-7xl px-4 py-10 md:px-8"
       dir={isArabic ? "rtl" : "ltr"}
+      className="mx-auto max-w-7xl px-4 pb-10 pt-28 sm:px-6 md:px-8 md:pt-44 lg:pt-48"
     >
       {/* Page heading */}
       <div className="mb-8">

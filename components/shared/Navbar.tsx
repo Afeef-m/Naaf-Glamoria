@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
-import React, { useState } from "react";
-import { Search, Heart, User, ShoppingBag, Menu, X, Globe } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Search, Heart, Menu, X, Globe } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -17,6 +17,31 @@ export default function Navbar({
 
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+  const [wishlistCount, setWishlistCount] = useState(0);
+
+  useEffect(() => {
+    const updateWishlistCount = () => {
+      try {
+        const saved: unknown = JSON.parse(
+          localStorage.getItem("naaf-wishlist") || "[]",
+        );
+
+        setWishlistCount(Array.isArray(saved) ? saved.length : 0);
+      } catch {
+        setWishlistCount(0);
+      }
+    };
+
+    updateWishlistCount();
+
+    window.addEventListener("storage", updateWishlistCount);
+    window.addEventListener("naaf-wishlist-updated", updateWishlistCount);
+
+    return () => {
+      window.removeEventListener("storage", updateWishlistCount);
+      window.removeEventListener("naaf-wishlist-updated", updateWishlistCount);
+    };
+  }, []);
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -173,51 +198,112 @@ export default function Navbar({
 
           {/* Right: Icons */}
           <div className="flex items-center gap-x-6">
-            <button
-              aria-label="Wishlist"
-              className="hover:text-[#154415] transition-colors"
+            <Link
+              href={`/${locale}/wishlist`}
+              aria-label={`Wishlist, ${wishlistCount} saved products`}
+              className="relative transition-colors hover:text-[#A17D45]"
             >
-              <Heart className="w-5 h-5" />
-            </button>
-            <button
-              aria-label="Profile"
-              className="hover:text-[#154415] transition-colors"
-            >
-              <User className="w-5 h-5" />
-            </button>
-            <button
-              aria-label="Cart"
-              className="hover:text-[#154415] transition-colors"
-            >
-              <ShoppingBag className="w-5 h-5" />
-            </button>
+              <Heart className="h-5 w-5" />
+
+              {wishlistCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#154415] px-1 text-[9px] text-white">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
           </div>
         </div>
       </div>
 
-      {/* =======================
-          MOBILE LAYOUT
-          ======================= */}
-      <div className="flex md:hidden justify-between items-center px-6 py-4 border-b border-gray-100 bg-white">
-        {/* Left: Hamburger Menu */}
-        <button onClick={() => setIsMenuOpen(true)}>
-          <Menu className="w-6 h-6 text-[#154415]" />
+      {/* MOBILE HEADER */}
+      <div className="relative flex md:hidden items-center justify-between px-6 py-4 border-b border-gray-100 bg-white">
+        {/* Left: Hamburger */}
+        <button
+          type="button"
+          onClick={() => {
+            setIsMenuOpen(true);
+            setIsSearchOpen(false);
+          }}
+          aria-label="Open menu"
+          className="z-10 text-[#154415]"
+        >
+          <Menu className="w-6 h-6" />
         </button>
 
         {/* Center: Logo */}
-        <Image
-          src="/svgs/naaflogo.svg"
-          alt="Naaf Glamoria Logo"
-          width={100}
-          height={40}
-          className="object-contain"
-        />
+        <Link
+          href={`/${locale}`}
+          aria-label="Naaf Glamoria home"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        >
+          <Image
+            src="/svgs/naaflogo.svg"
+            alt="Naaf Glamoria Logo"
+            width={100}
+            height={40}
+            className="object-contain"
+          />
+        </Link>
 
-        {/* Right: Shopping Bag */}
-        <button className="hover:text-[#154415] transition-colors">
-          <ShoppingBag className="w-6 h-6" />
-        </button>
+        {/* Right: Search + Wishlist */}
+        <div className="z-10 flex items-center gap-5">
+          <button
+            type="button"
+            onClick={() => setIsSearchOpen(!isSearchOpen)}
+            aria-label="Search products"
+            className="text-[#154415]"
+          >
+            {isSearchOpen ? (
+              <X className="w-5 h-5" />
+            ) : (
+              <Search className="w-5 h-5" />
+            )}
+          </button>
+
+          <Link
+            href={`/${locale}/wishlist`}
+            aria-label={`Wishlist, ${wishlistCount} saved products`}
+            className="relative text-[#154415]"
+          >
+            <Heart className="w-5 h-5" />
+
+            {wishlistCount > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#154415] px-1 text-[9px] text-white">
+                {wishlistCount}
+              </span>
+            )}
+          </Link>
+        </div>
       </div>
+      {/* MOBILE SEARCH PANEL */}
+      {isSearchOpen && (
+        <div className="absolute left-0 right-0 top-full z-50 border-t border-gray-100 bg-white px-5 py-4 shadow-md md:hidden">
+          <form
+            onSubmit={handleSearch}
+            className="flex items-center gap-3 border-b border-[#154415] pb-3"
+          >
+            <Search className="h-5 w-5 shrink-0 text-[#154415]" />
+
+            <input
+              type="search"
+              autoFocus
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={
+                locale === "ar" ? "ابحثي عن المنتجات..." : "Search jewellery..."
+              }
+              className="w-full bg-transparent text-sm text-[#154415] outline-none"
+            />
+
+            <button
+              type="submit"
+              className="shrink-0 text-xs font-semibold tracking-wider text-[#154415]"
+            >
+              {locale === "ar" ? "بحث" : "SEARCH"}
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Mobile Menu Overlay */}
       {isMenuOpen && (
@@ -292,59 +378,44 @@ export default function Navbar({
             </ul>
 
             {/* Secondary Actions (Mobile Menu) */}
-            <div className="mt-auto flex flex-col space-y-4 pt-8 border-t border-gray-100">
-              <form onSubmit={handleSearch} className="flex flex-col gap-3">
-                <label className="flex items-center gap-3 text-[#154415]">
-                  <Search className="w-5 h-5" />
-                  <span className="text-sm font-medium font-montserrat tracking-widest">
-                    {dict.search}
-                  </span>
-                </label>
+            <div className="mt-auto flex flex-col gap-6 border-t border-gray-100 pt-8">
+              {/* Wishlist */}
+              <Link
+                href={`/${locale}/wishlist`}
+                onClick={() => setIsMenuOpen(false)}
+                className="flex items-center gap-3 text-[#154415] transition-colors hover:text-[#A17D45]"
+              >
+                <Heart className="h-5 w-5" />
 
-                <input
-                  type="search"
-                  value={searchQuery}
-                  onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder={dict.search}
-                  className="w-full border-b border-[#154415] bg-transparent py-2 text-sm outline-none"
-                />
-
-                <button
-                  type="submit"
-                  className="w-full bg-[#154415] py-2 text-sm text-white"
-                >
-                  Search Products
-                </button>
-              </form>
-
-              <div className="flex items-center space-x-3 text-[#154415]">
-                <Heart className="w-5 h-5" />
                 <span className="text-sm font-medium font-montserrat tracking-widest">
-                  {dict.wishlist}
+                  {dict.wishlist} ({wishlistCount})
                 </span>
-              </div>
-              <div className="flex items-center space-x-3 text-[#154415]">
-                <User className="w-5 h-5" />
-                <span className="text-sm font-medium font-montserrat tracking-widest">
-                  {dict.account}
-                </span>
-              </div>
-              {/* Mobile Language Selector */}
-              <div className="flex items-center space-x-3 text-[#154415] mt-4">
-                <Globe className="w-5 h-5" />
-                <div className="flex space-x-4">
+              </Link>
+
+              {/* Language Selector */}
+              <div className="flex items-center gap-3 text-[#154415]">
+                <Globe className="h-5 w-5" />
+
+                <div className="flex items-center gap-4 text-sm font-montserrat">
                   <Link
                     href="/en"
+                    onClick={() => setIsMenuOpen(false)}
                     className={
-                      locale === "en" ? "font-bold underline" : "text-gray-500"
+                      locale === "en"
+                        ? "font-bold underline"
+                        : "text-gray-500 hover:text-[#154415]"
                     }
                   >
                     English
                   </Link>
+
                   <Link
                     href="/ar"
+                    onClick={() => setIsMenuOpen(false)}
                     className={
-                      locale === "ar" ? "font-bold underline" : "text-gray-500"
+                      locale === "ar"
+                        ? "font-bold underline"
+                        : "text-gray-500 hover:text-[#154415]"
                     }
                   >
                     العربية

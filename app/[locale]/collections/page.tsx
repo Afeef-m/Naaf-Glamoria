@@ -41,7 +41,7 @@ export default async function CollectionsPage({
       className="bg-[#FAF9F6] text-[#154415]"
     >
       {/* Hero */}
-      <section className="px-6 pb-16 pt-24 text-center md:pb-20 md:pt-32">
+      <section className="px-6 pb-16 pt-32 text-center sm:pt-36 md:pb-20 md:pt-48 lg:pt-52">
         <p className="mb-5 text-xs uppercase tracking-[0.35em] text-[#A17D45]">
           NAAF GLAMORIA
         </p>
