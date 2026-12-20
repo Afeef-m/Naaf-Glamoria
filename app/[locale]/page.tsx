@@ -3,6 +3,8 @@ import ProductGrid from "@/components/product/ProductGrid";
 import ShopByCategory from "@/components/home/ShopByCategory";
 import { getDictionary } from "@/lib/i18n";
 import { getProductsServer } from "@/lib/api/product";
+import OurStory from "@/components/home/OurStory";
+import WhyChooseUs from "@/components/home/WhyChooseUs";
 
 type Category = {
   _id: string;
@@ -51,6 +53,8 @@ export default async function Page({
       />
 
       <ProductGrid products={productData.products} locale={finalLocale} />
+      <OurStory locale={finalLocale} />
+      <WhyChooseUs locale={finalLocale} />
     </>
   );
 }
